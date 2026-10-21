@@ -1,0 +1,83 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "auto-test-gen"
+dynamic = ["version"]
+description = "Automated test case generation for Python functions: intended vs. actual behavior, robustness and exploit probing."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Muhammed Abdullah" }]
+dependencies = [
+    "pytest>=8.3",
+    "hypothesis>=6.100",
+    "coverage>=7.6",
+    "jinja2>=3.1",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "bandit>=1.7.9",
+    "pre-commit>=3.8",
+]
+# mutmut 3 needs os.fork, which Windows does not have: use WSL on Windows.
+mutation = ["mutmut>=3.0; sys_platform != 'win32'"]
+
+[project.scripts]
+atg = "atg.cli:app"
+
+[tool.hatch.version]
+path = "src/atg/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/atg"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+# Any warning is a bug to fix, not noise to ignore.
+filterwarnings = ["error"]
+markers = ["slow: tests that run external tools (bandit) and take a few seconds"]
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["atg"]
+branch = true
+# Runs in a subprocess (tests/test_cli.py::test_module_entry_point), which coverage does not follow.
+omit = ["*/atg/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+# The benchmark contains deliberately buggy and vulnerable code: never auto-fix it.
+extend-exclude = ["benchmark/functions", "benchmark/reference"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+
+# ---------------------------------------------------------------- bandit
+[tool.bandit]
+exclude_dirs = ["tests", "benchmark", ".venv"]

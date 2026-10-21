@@ -1,0 +1,29 @@
+# Hooks run the tools installed in your .venv, so versions always match pyproject.toml.
+# Install once with:  pre-commit install   (with the virtual environment active)
+# That single command sets up both the commit hooks and the pre-push test hook.
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: pytest
+        name: pytest (fast tests)
+        entry: pytest -q -m "not slow"
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

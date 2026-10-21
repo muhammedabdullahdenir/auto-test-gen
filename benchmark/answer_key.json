@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "BM001",
+      "module": "math_utils",
+      "function": "clamp",
+      "category": "correct",
+      "description": "Correct clamp with range validation."
+    },
+    {
+      "id": "BM002",
+      "module": "text_utils",
+      "function": "is_palindrome",
+      "category": "correct",
+      "description": "Correct palindrome check ignoring case and punctuation."
+    },
+    {
+      "id": "BM003",
+      "module": "math_utils",
+      "function": "percent_change",
+      "category": "logic_bug",
+      "bug_type": "wrong_operand",
+      "description": "Divides by new instead of old. The docstring example (equal values) still passes.",
+      "counterexample": { "args": [50, 100], "expected": 100.0 }
+    },
+    {
+      "id": "BM004",
+      "module": "search",
+      "function": "binary_search",
+      "category": "logic_bug",
+      "bug_type": "off_by_one",
+      "description": "Loop condition lo < hi skips the last candidate, so the final element is never found.",
+      "counterexample": { "args": [[1, 2, 3], 3], "expected": 2 }
+    },
+    {
+      "id": "BM005",
+      "module": "users",
+      "function": "find_user",
+      "category": "vulnerability",
+      "vuln_class": "sql_injection",
+      "description": "Builds the SQL query with an f-string; the payload ' OR '1'='1 returns every user.",
+      "bandit_ids": ["B608"]
+    },
+    {
+      "id": "BM006",
+      "module": "notes",
+      "function": "read_note",
+      "category": "vulnerability",
+      "vuln_class": "path_traversal",
+      "description": "Joins user input to base_dir without checking the result, so ../ escapes the folder. Bandit does not detect this.",
+      "bandit_ids": []
+    },
+    {
+      "id": "BM007",
+      "module": "calculator",
+      "function": "calculate",
+      "category": "vulnerability",
+      "vuln_class": "unsafe_eval",
+      "description": "Passes user input to eval, so any Python expression runs, not just arithmetic.",
+      "bandit_ids": ["B307"]
+    }
+  ]
+}

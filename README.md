@@ -1,0 +1,115 @@
+# auto-test-gen (`atg`)
+
+Automated test case generation for Python functions. Given a function and its
+specification (docstring, type hints), `atg` generates pytest tests, runs them in a
+sandbox and reports:
+
+- **spec mismatches**: the code does something different from what it is documented to do
+- **robustness failures**: crashes, unhandled exceptions or hangs on unusual input
+- **security findings**: injection, unsafe `eval`, path traversal, resource exhaustion
+
+> Status: **Sprint 1 (foundations)**. The CLI has `--version` and `doctor`.
+> The `run` command arrives in Sprint 2.
+
+## Requirements
+
+- Python **3.11 or newer** (3.11–3.13 are tested in CI)
+- Git
+- VS Code (recommended; settings and extensions are included)
+
+## Setup
+
+Run these from the project folder (the one containing `pyproject.toml`).
+
+**Windows (PowerShell)**
+
+```powershell
+py -3.13 -m venv .venv            # or py -3.11 / py -3.12
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+pre-commit install
+atg doctor
+```
+
+If PowerShell refuses to run `Activate.ps1`, run this once and try again:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e ".[dev,mutation]"
+pre-commit install
+atg doctor
+```
+
+`atg doctor` must end with **All required checks passed.**
+
+Then open the folder in VS Code, accept the recommended extensions, and pick the
+`.venv` interpreter if VS Code asks (Ctrl+Shift+P → *Python: Select Interpreter*).
+
+## Everyday commands
+
+| Task | Command |
+| --- | --- |
+| All tests | `pytest` |
+| Fast tests only (skip bandit runs) | `pytest -m "not slow"` |
+| Tests with coverage | `pytest --cov` |
+| Lint and auto-fix | `ruff check --fix .` |
+| Format | `ruff format .` |
+| Type check | `mypy` |
+| Security scan of the tool | `bandit -c pyproject.toml -r src` |
+
+Before every commit, pre-commit runs ruff and mypy automatically; before every push
+it also runs the fast tests.
+
+## Project layout
+
+```
+src/atg/            the tool (CLI, doctor, benchmark loader; generators come next)
+tests/              tests for the tool itself, plus benchmark ground-truth checks
+benchmark/
+  functions/        target functions: correct, buggy and vulnerable (on purpose)
+  reference/        bug-free versions of the buggy functions (hidden from the tool)
+  answer_key.json   ground truth for evaluation (hidden from the tool)
+docs/               development log and decision record
+```
+
+## The benchmark
+
+`benchmark/functions/` contains **deliberately buggy and insecure code**. Never copy
+it into real projects. Ruff and bandit skip these folders on purpose.
+
+Every function is listed in `benchmark/answer_key.json` as `correct`, `logic_bug` or
+`vulnerability`. `tests/test_benchmark_ground_truth.py` proves every claim in the key:
+
+| Category | What must be true |
+| --- | --- |
+| `correct` | Has at least one docstring example, and all examples pass |
+| `logic_bug` | Docstring examples still pass; the reference returns `expected` on the counterexample; the buggy function does not |
+| `vulnerability` | An exploit proof in `EXPLOITS` succeeds; bandit reports each listed `bandit_ids` |
+
+### Adding a benchmark function
+
+1. Put the function in `benchmark/functions/<module>.py` with a clear docstring.
+2. Add an entry to `benchmark/answer_key.json` with the next free id (`BM008`, …).
+3. For a `logic_bug`: add the fixed version to `benchmark/reference/<module>.py` and
+   a `counterexample`.
+4. For a `vulnerability`: add an `exploit_...` function and register it in `EXPLOITS`
+   in `tests/test_benchmark_ground_truth.py`. Use harmless payloads only.
+5. Run `pytest`. It fails until every claim is proven.
+
+## Mutation testing (from Sprint 3)
+
+mutmut 3 needs `os.fork`, which Windows lacks. On Windows, run it inside WSL
+(Ubuntu): clone the repo there and install with `pip install -e ".[dev,mutation]"`.
+
+## Baseline: Pynguin
+
+Pynguin is used as a comparison baseline in Sprint 4. Install it in a **separate**
+virtual environment so its pinned dependencies cannot clash with ours. Pynguin runs
+the code it tests, so it refuses to start unless the environment variable
+`PYNGUIN_DANGER_AWARE` is set; only run it on the benchmark.
