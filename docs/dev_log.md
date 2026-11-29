@@ -92,6 +92,10 @@ One short entry per working day: done, next, blocked.
 - Own test suite now runs generated tests only on safe modules (D15).
 - 169 tests, 100% coverage; two injected generator bugs were caught.
 
+- Interim review preparation: Turkish README with 6 figures and 3 Mermaid diagrams; English README
+  moved to `README.en.md`; `docs/README.md` index. Figures are generated from real project data by
+  `scripts/make_figures.py` (new optional extra `docs`). Mermaid diagrams were render-checked.
+
 **Next**
 - Phase 2, step 4: sandboxed runner (subprocess, timeout, temporary folder) and result collection.
 
