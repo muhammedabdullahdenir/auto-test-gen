@@ -1,7 +1,8 @@
 """Command-line interface for atg.
 
-Commands: ``atg --version``, ``atg doctor`` (environment check) and ``atg analyze``
-(show what the static analyzer extracts). The ``run`` command that drives the full
+Commands: ``atg --version``, ``atg doctor`` (environment check), ``atg analyze``
+(show what the static analyzer extracts) and ``atg generate`` (write pytest files
+from docstring examples, without running anything). The ``run`` command that drives the full
 pipeline is added once the generators and runner exist, so the CLI never
 advertises a command that does nothing.
 """
@@ -18,6 +19,7 @@ import typer
 from atg import __version__
 from atg.analyzer import AnalyzerError, FunctionInfo, ModuleInfo, analyze_path
 from atg.doctor import all_required_ok, run_checks
+from atg.generators.spec import HEADER_MARKER, generate_spec_tests
 
 app = typer.Typer(
     name="atg",
@@ -115,3 +117,58 @@ def analyze(
             typer.echo(f"  {_signature(function)}")
             typer.echo(f"      {hints}, {docs}, {len(function.examples)} example(s)")
     typer.echo(f"\n{len(modules)} file(s), {total} function(s).")
+
+
+def _conftest(target_dir: Path) -> str:
+    return (
+        f"{HEADER_MARKER}\n"
+        "# Makes the analyzed modules importable when these tests are run.\n"
+        "import sys\n\n"
+        f"sys.path.insert(0, {str(target_dir.resolve())!r})\n"
+    )
+
+
+@app.command()
+def generate(
+    path: Annotated[Path, typer.Argument(help="A .py file or a folder of .py files.")],
+    out: Annotated[Path, typer.Option(help="Folder for the generated test files.")] = Path(
+        "out/generated"
+    ),
+) -> None:
+    """Write pytest tests from the docstring examples in PATH. The target code is not run."""
+    try:
+        modules = analyze_path(path)
+    except AnalyzerError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    out.mkdir(parents=True, exist_ok=True)
+    # Remove files from a previous run, but only files this tool wrote.
+    for old in out.glob("*.py"):
+        if old.read_text(encoding="utf-8").startswith(HEADER_MARKER):
+            old.unlink()
+
+    total_tests = total_skipped = 0
+    for module in modules:
+        spec = generate_spec_tests(module)
+        total_tests += len(spec.tests)
+        total_skipped += len(spec.skipped)
+        if spec.tests:
+            (out / spec.filename).write_text(spec.code, encoding="utf-8")
+            typer.echo(f"{module.module_name}: {len(spec.tests)} test(s) -> {out / spec.filename}")
+        else:
+            typer.echo(f"{module.module_name}: no docstring examples to turn into tests")
+        for skipped in spec.skipped:
+            typer.echo(
+                f"    skipped {skipped.function} example {skipped.example_number}: {skipped.reason}"
+            )
+
+    if total_tests:
+        target_dir = path if path.is_dir() else path.parent
+        (out / "conftest.py").write_text(_conftest(target_dir), encoding="utf-8")
+    typer.echo(f"\n{total_tests} test(s) written, {total_skipped} example(s) skipped.")
+    if total_tests:
+        typer.echo(
+            f"Running them executes the target code: pytest {out}\n"
+            "Only do that for code you trust; the sandboxed runner comes with `atg run`."
+        )

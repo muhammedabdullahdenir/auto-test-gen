@@ -15,6 +15,8 @@ Short record of decisions, so the final report can explain *why*, not only *what
 | D9 | 2026-11-29 | LLM support is optional and clearly separated | The course allows LLM use; LLM-proposed expected values are reported as lower confidence and the rule-based pipeline must work without them, so results stay reproducible |
 | D10 | 2026-11-29 | Plan by phases with exit criteria instead of fixed dates | The submission date is not announced; each phase ends only when its checks pass |
 | D11 | 2026-11-30 | The analyzer collects top-level functions only, and parses docstring examples with `doctest.DocTestParser` without running them | Matches the scope (single functions); the standard parser handles multi-line examples and expected exceptions exactly as doctest does, and nothing is executed (D5) |
+| D12 | 2026-11-30 | Spec tests compare literal results by value, repeat earlier no-output examples as setup, and report every example they cannot translate | Value comparison gives readable `assert actual == 4` tests; setup repetition keeps doctest's shared-state behavior (`reset(data)` then `data`); skipped examples are listed with a reason so nothing is silently lost |
+| D13 | 2026-11-30 | Generated test code is built with small Python functions, not Jinja2 templates | Each test is a few lines; plain code is easier to test exhaustively. Jinja2 stays available for the HTML report |
 
 ## Open decisions
 

@@ -47,6 +47,8 @@ class DocExample:
     want: str
     exception: str | None
     lineno: int
+    directives: list[str] = field(default_factory=list)
+    """Doctest option directives on the example, e.g. ``["+ELLIPSIS"]``."""
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,13 @@ class ModuleInfo:
 
 
 _PARSER = doctest.DocTestParser()
+_FLAG_NAMES = {flag: name for name, flag in doctest.OPTIONFLAGS_BY_NAME.items()}
+
+
+def _directives(options: dict[int, bool]) -> list[str]:
+    return sorted(
+        ("+" if enabled else "-") + _FLAG_NAMES[flag] for flag, enabled in options.items()
+    )
 
 
 def _unparse(node: ast.expr | None) -> str | None:
@@ -132,6 +141,7 @@ def _examples(docstring: str | None, name: str) -> list[DocExample]:
             want=example.want.rstrip("\n"),
             exception=example.exc_msg.rstrip("\n") if example.exc_msg else None,
             lineno=example.lineno,
+            directives=_directives(example.options),
         )
         for example in parsed
     ]

@@ -152,6 +152,21 @@ def test_docstring_examples_are_extracted() -> None:
     assert function.examples[0].lineno == 2
 
 
+def test_doctest_directives_are_recorded() -> None:
+    source = (
+        "def f():\n"
+        '    """\n'
+        "    >>> f()  # doctest: +ELLIPSIS, -NORMALIZE_WHITESPACE\n"
+        "    [1, ...]\n"
+        "    >>> f()  # doctest: +SKIP\n"
+        "    0\n"
+        '    """\n'
+    )
+    examples = analyze_source(source, module_name="m").get("f").examples
+    assert examples[0].directives == ["+ELLIPSIS", "-NORMALIZE_WHITESPACE"]
+    assert examples[1].directives == ["+SKIP"]
+
+
 def test_function_without_docstring() -> None:
     module = analyze_source("def f():\n    return 1\n", module_name="m")
     assert module.get("f").docstring is None
@@ -263,6 +278,7 @@ def test_cli_analyze_json_output() -> None:
         "want": "1",
         "exception": None,
         "lineno": 4,
+        "directives": [],
     }
 
 

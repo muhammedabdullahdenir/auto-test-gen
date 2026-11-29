@@ -71,8 +71,18 @@ One short entry per working day: done, next, blocked.
 - 20 new tests (89 total), 100% coverage. Two deliberately injected analyzer bugs were caught by
   the tests (10 and 2 failures).
 
+- Spec generator (`src/atg/generators/spec.py`) and `atg generate`: every docstring example becomes
+  one readable pytest test (value, `is True/False/None`, repr, expected exception). Unsupported
+  examples (doctest directives, printed output) are reported with a reason (D12, D13).
+  The analyzer now also records doctest directives.
+- Verified by running the generated tests: on the benchmark all 30 examples become 30 passing
+  tests, 0 skipped; on a purpose-built module with broken behaviour 8 of 9 tests fail (the 9th
+  checks a promise the broken code still keeps). Found and fixed a design flaw while writing the
+  tests: calls with side effects (`reset(data)`) must be repeated as setup.
+- 113 tests, 100% coverage; two injected generator bugs were caught.
+
 **Next**
-- Phase 2, step 2: generate pytest tests from docstring examples (spec generator).
+- Phase 2, step 3: robustness generator (Hypothesis tests from type hints).
 
 **Blocked**
 - GitHub Actions still blocked by the account billing lock.
