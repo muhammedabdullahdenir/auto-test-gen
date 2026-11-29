@@ -87,7 +87,7 @@ Troubleshooting:
 | Type check | `mypy` |
 | Security scan of the tool | `bandit -c pyproject.toml -r src` |
 | Show what the analyzer extracts | `atg analyze benchmark/functions` (add `--json` for JSON) |
-| Write tests from docstring examples | `atg generate benchmark/functions --out out/generated` |
+| Write spec and robustness tests | `atg generate benchmark/functions --out out/generated` |
 
 Before every commit, pre-commit runs ruff and mypy automatically; before every push
 it also runs the fast tests.

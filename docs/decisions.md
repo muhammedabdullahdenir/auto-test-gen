@@ -17,6 +17,8 @@ Short record of decisions, so the final report can explain *why*, not only *what
 | D11 | 2026-11-30 | The analyzer collects top-level functions only, and parses docstring examples with `doctest.DocTestParser` without running them | Matches the scope (single functions); the standard parser handles multi-line examples and expected exceptions exactly as doctest does, and nothing is executed (D5) |
 | D12 | 2026-11-30 | Spec tests compare literal results by value, repeat earlier no-output examples as setup, and report every example they cannot translate | Value comparison gives readable `assert actual == 4` tests; setup repetition keeps doctest's shared-state behavior (`reset(data)` then `data`); skipped examples are listed with a reason so nothing is silently lost |
 | D13 | 2026-11-30 | Generated test code is built with small Python functions, not Jinja2 templates | Each test is a few lines; plain code is easier to test exhaustively. Jinja2 stays available for the HTML report |
+| D14 | 2026-11-30 | Robustness tests use implicit oracles only: no exception the docstring does not name, and the declared return type (outer level). Inputs are bounded (ints ±1000, floats ±1e6 without NaN/inf, 50 characters, 20 items) and Hypothesis runs derandomized | Needs no knowledge of the right answer; bounded inputs keep runs fast and memory-safe (huge inputs are the security layer's job); derandomized runs are reproducible |
+| D15 | 2026-11-30 | The project's own test suite runs generated tests only on benchmark modules that touch no shell, file system, network or `eval` (`SAFE_MODULES`) | Random inputs reaching `ping_host` or `save_upload` could run commands or write files; executing unsafe targets is the sandboxed runner's job |
 
 ## Open decisions
 

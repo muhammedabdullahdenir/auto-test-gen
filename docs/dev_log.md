@@ -81,8 +81,19 @@ One short entry per working day: done, next, blocked.
   tests: calls with side effects (`reset(data)`) must be repeated as setup.
 - 113 tests, 100% coverage; two injected generator bugs were caught.
 
+- Robustness generator (`src/atg/generators/robustness.py`): one Hypothesis test per function
+  whose parameters have supported type hints (scalars, containers, unions, Optional). Checks:
+  no undocumented exception, declared return type. `atg generate` now writes both kinds (D14).
+- Result on the 7 safe benchmark modules: exactly 2 failures, BM003 `percent_change`
+  (minimal input `old=1.0, new=0.0`) and BM016 `average` (`values=[]`). With the reference fixes
+  applied: 14/14 pass, so no false alarms. 2 functions skipped (need a database connection).
+- Tests caught a real generator bug: union return types produced `(int, type(None)`, which would
+  have been a syntax error in generated files. Fixed, and guarded by a valid-Python test.
+- Own test suite now runs generated tests only on safe modules (D15).
+- 169 tests, 100% coverage; two injected generator bugs were caught.
+
 **Next**
-- Phase 2, step 3: robustness generator (Hypothesis tests from type hints).
+- Phase 2, step 4: sandboxed runner (subprocess, timeout, temporary folder) and result collection.
 
 **Blocked**
 - GitHub Actions still blocked by the account billing lock.

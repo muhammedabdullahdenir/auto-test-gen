@@ -1,8 +1,8 @@
 """Command-line interface for atg.
 
 Commands: ``atg --version``, ``atg doctor`` (environment check), ``atg analyze``
-(show what the static analyzer extracts) and ``atg generate`` (write pytest files
-from docstring examples, without running anything). The ``run`` command that drives the full
+(show what the static analyzer extracts) and ``atg generate`` (write spec and
+robustness tests, without running anything). The ``run`` command that drives the full
 pipeline is added once the generators and runner exist, so the CLI never
 advertises a command that does nothing.
 """
@@ -19,7 +19,9 @@ import typer
 from atg import __version__
 from atg.analyzer import AnalyzerError, FunctionInfo, ModuleInfo, analyze_path
 from atg.doctor import all_required_ok, run_checks
-from atg.generators.spec import HEADER_MARKER, generate_spec_tests
+from atg.generators import GENERATED_MARKER
+from atg.generators.robustness import generate_robustness_tests
+from atg.generators.spec import generate_spec_tests
 
 app = typer.Typer(
     name="atg",
@@ -121,7 +123,7 @@ def analyze(
 
 def _conftest(target_dir: Path) -> str:
     return (
-        f"{HEADER_MARKER}\n"
+        f"{GENERATED_MARKER}.\n"
         "# Makes the analyzed modules importable when these tests are run.\n"
         "import sys\n\n"
         f"sys.path.insert(0, {str(target_dir.resolve())!r})\n"
@@ -135,7 +137,10 @@ def generate(
         "out/generated"
     ),
 ) -> None:
-    """Write pytest tests from the docstring examples in PATH. The target code is not run."""
+    """Write spec tests (docstring examples) and robustness tests (Hypothesis) for PATH.
+
+    The target code is analyzed, never run.
+    """
     try:
         modules = analyze_path(path)
     except AnalyzerError as exc:
@@ -145,29 +150,40 @@ def generate(
     out.mkdir(parents=True, exist_ok=True)
     # Remove files from a previous run, but only files this tool wrote.
     for old in out.glob("*.py"):
-        if old.read_text(encoding="utf-8").startswith(HEADER_MARKER):
+        if old.read_text(encoding="utf-8").startswith(GENERATED_MARKER):
             old.unlink()
 
-    total_tests = total_skipped = 0
+    spec_total = robust_total = examples_skipped = functions_skipped = 0
     for module in modules:
         spec = generate_spec_tests(module)
-        total_tests += len(spec.tests)
-        total_skipped += len(spec.skipped)
-        if spec.tests:
-            (out / spec.filename).write_text(spec.code, encoding="utf-8")
-            typer.echo(f"{module.module_name}: {len(spec.tests)} test(s) -> {out / spec.filename}")
-        else:
-            typer.echo(f"{module.module_name}: no docstring examples to turn into tests")
-        for skipped in spec.skipped:
+        robust = generate_robustness_tests(module)
+        spec_total += len(spec.tests)
+        robust_total += len(robust.tests)
+        examples_skipped += len(spec.skipped)
+        functions_skipped += len(robust.skipped)
+        for generated in (spec, robust):
+            if generated.tests:
+                (out / generated.filename).write_text(generated.code, encoding="utf-8")
+        typer.echo(
+            f"{module.module_name}: {len(spec.tests)} spec test(s), "
+            f"{len(robust.tests)} robustness test(s)"
+        )
+        for example in spec.skipped:
             typer.echo(
-                f"    skipped {skipped.function} example {skipped.example_number}: {skipped.reason}"
+                f"    skipped {example.function} example {example.example_number}: {example.reason}"
             )
+        for function in robust.skipped:
+            typer.echo(f"    no robustness test for {function.function}: {function.reason}")
 
-    if total_tests:
+    written = spec_total + robust_total
+    if written:
         target_dir = path if path.is_dir() else path.parent
         (out / "conftest.py").write_text(_conftest(target_dir), encoding="utf-8")
-    typer.echo(f"\n{total_tests} test(s) written, {total_skipped} example(s) skipped.")
-    if total_tests:
+    typer.echo(
+        f"\n{spec_total} spec and {robust_total} robustness test(s) written to {out}; "
+        f"{examples_skipped} example(s) and {functions_skipped} function(s) skipped."
+    )
+    if written:
         typer.echo(
             f"Running them executes the target code: pytest {out}\n"
             "Only do that for code you trust; the sandboxed runner comes with `atg run`."

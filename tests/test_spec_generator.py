@@ -8,37 +8,18 @@ fail on code that does not. That is the property that makes the generator useful
 from __future__ import annotations
 
 import ast
-import subprocess
-import sys
 import textwrap
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
 
-from atg import cli
 from atg.analyzer import analyze_path, analyze_source
-from atg.generators.spec import HEADER_MARKER, SpecTestFile, generate_spec_tests
-from tests.conftest import BENCHMARK_DIR
-
-runner = CliRunner()
+from atg.generators.spec import SpecTestFile, generate_spec_tests
+from tests.conftest import BENCHMARK_DIR, run_pytest
 
 
 def spec_for(code: str, module_name: str = "target") -> SpecTestFile:
     return generate_spec_tests(analyze_source(textwrap.dedent(code), module_name=module_name))
-
-
-def run_pytest(folder: Path) -> subprocess.CompletedProcess[str]:
-    """Run pytest on ``folder`` in a fresh process with no project configuration."""
-    (folder / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
-    return subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(folder)],
-        cwd=folder,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=120,
-    )
 
 
 # One module that exercises every kind of generated check.
@@ -369,58 +350,6 @@ def test_benchmark_examples_all_become_passing_tests(tmp_path: Path) -> None:
     result = run_pytest(out)
     assert result.returncode == 0, result.stdout
     assert "30 passed" in result.stdout
-
-
-# ---------------------------------------------------------------- CLI
-
-
-def test_cli_generate_writes_files_and_runs(tmp_path: Path) -> None:
-    out = tmp_path / "out"
-    result = runner.invoke(
-        cli.app, ["generate", str(BENCHMARK_DIR / "functions"), "--out", str(out)]
-    )
-    assert result.exit_code == 0, result.output
-    assert "30 test(s) written, 0 example(s) skipped." in result.output
-    assert "network: no docstring examples to turn into tests" in result.output
-    assert "Running them executes the target code" in result.output
-    files = sorted(p.name for p in out.glob("*.py"))
-    assert "conftest.py" in files
-    assert "test_math_utils_spec.py" in files
-    assert run_pytest(out).returncode == 0
-
-
-def test_cli_generate_replaces_only_its_own_old_files(tmp_path: Path) -> None:
-    out = tmp_path / "out"
-    out.mkdir()
-    (out / "test_old_spec.py").write_text(f"{HEADER_MARKER}\n# stale\n", encoding="utf-8")
-    (out / "my_notes.py").write_text("# written by a person\n", encoding="utf-8")
-    result = runner.invoke(
-        cli.app, ["generate", str(BENCHMARK_DIR / "functions" / "search.py"), "--out", str(out)]
-    )
-    assert result.exit_code == 0, result.output
-    assert not (out / "test_old_spec.py").exists()
-    assert (out / "my_notes.py").exists()
-    assert (out / "test_search_spec.py").exists()
-    conftest = (out / "conftest.py").read_text(encoding="utf-8")
-    assert str((BENCHMARK_DIR / "functions").resolve()) in conftest
-
-
-def test_cli_generate_reports_skipped_examples(tmp_path: Path) -> None:
-    target = tmp_path / "m.py"
-    target.write_text(
-        'def f():\n    """\n    >>> f()  # doctest: +SKIP\n    1\n    """\n', encoding="utf-8"
-    )
-    result = runner.invoke(cli.app, ["generate", str(target), "--out", str(tmp_path / "out")])
-    assert result.exit_code == 0, result.output
-    assert "skipped f example 1: doctest directive +SKIP is not supported" in result.output
-    assert "0 test(s) written, 1 example(s) skipped." in result.output
-    assert not (tmp_path / "out" / "conftest.py").exists()
-
-
-def test_cli_generate_reports_errors(tmp_path: Path) -> None:
-    result = runner.invoke(cli.app, ["generate", str(tmp_path / "missing")])
-    assert result.exit_code == 1
-    assert "no such file or folder" in result.output
 
 
 @pytest.mark.parametrize("name", ["class", "1st"])
