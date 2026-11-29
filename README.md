@@ -19,9 +19,23 @@ sandbox and reports:
 
 ## Setup
 
-Run these from the project folder (the one containing `pyproject.toml`).
+**Get the code.** Clone the repository into a plain local folder such as
+`C:\dev` (Windows). Keep it **out of OneDrive, Dropbox or other synced folders**:
+syncing thousands of virtual-environment files locks them and breaks installs.
+
+```powershell
+mkdir C:\dev -Force
+cd C:\dev
+git clone https://github.com/muhammedabdullahdenir/auto-test-gen.git
+cd auto-test-gen
+```
+
+Run the commands below from this project folder (the one containing `pyproject.toml`).
 
 **Windows (PowerShell)**
+
+Use **PowerShell**, not Command Prompt: the prompt must start with `PS`.
+Check your installed Python versions with `py -0` and use one that is 3.11 or newer.
 
 ```powershell
 py -3.13 -m venv .venv            # or py -3.11 / py -3.12
@@ -48,8 +62,18 @@ atg doctor
 
 `atg doctor` must end with **All required checks passed.**
 
-Then open the folder in VS Code, accept the recommended extensions, and pick the
+Then open the **project folder itself** in VS Code (File → Open Folder… →
+`auto-test-gen`, not its parent), accept the recommended extensions, and pick the
 `.venv` interpreter if VS Code asks (Ctrl+Shift+P → *Python: Select Interpreter*).
+
+Troubleshooting:
+
+- **`atg` or `pytest` is not recognized**: the virtual environment is not active.
+  Run `.\.venv\Scripts\Activate.ps1`; the prompt must start with `(.venv)`.
+  Every new terminal needs this (VS Code's terminal does it automatically).
+- **Never move or rename the project folder after creating `.venv`**: the environment
+  stores its own path and stops working. If you must move it, delete `.venv` and
+  repeat the setup.
 
 ## Everyday commands
 
@@ -89,7 +113,7 @@ Every function is listed in `benchmark/answer_key.json` as `correct`, `logic_bug
 | Category | What must be true |
 | --- | --- |
 | `correct` | Has at least one docstring example, and all examples pass |
-| `logic_bug` | Docstring examples still pass; the reference returns `expected` on the counterexample; the buggy function does not |
+| `logic_bug` | Docstring examples still pass; the reference returns `expected` on the counterexample; the buggy function returns something else or raises an exception |
 | `vulnerability` | An exploit proof in `EXPLOITS` succeeds; bandit reports each listed `bandit_ids` |
 
 ### Adding a benchmark function
