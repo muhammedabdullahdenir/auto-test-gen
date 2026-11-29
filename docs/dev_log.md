@@ -42,8 +42,14 @@ One short entry per working day: done, next, blocked.
   left out. `pickle` is outside the plan's four exploit classes; a mutable default
   bug needs two calls, which the single-call counterexample format cannot express.
 
+- Pynguin 0.48.0 trial on 4 safe modules: installs and runs (separate env; it pins
+  pytest<9). It reported none of the 5 planted logic bugs there and asserted buggy
+  outputs as expected values. Details: `docs/baseline/pynguin_trial.md`.
+- README: clone step and Windows setup pitfalls. Ruff now also skips excluded paths
+  passed explicitly by pre-commit (`force-exclude`).
+
 **Next**
-- Phase 1: optional batch 3 (up to 30 functions), Pynguin trial run, literature review.
+- Phase 1: literature review; optional benchmark batch 3 (up to 30 functions).
 
 **Blocked**
 - GitHub Actions jobs do not start (account billing lock, seen 2026-10-22); checks run locally until resolved.

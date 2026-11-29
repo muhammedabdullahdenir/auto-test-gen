@@ -62,8 +62,11 @@ skip_covered = false
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
-# The benchmark contains deliberately buggy and vulnerable code: never auto-fix it.
-extend-exclude = ["benchmark/functions", "benchmark/reference"]
+# Benchmark code is deliberately buggy and vulnerable, and docs/baseline holds
+# third-party generated tests kept verbatim as evidence: never lint or auto-fix them.
+extend-exclude = ["benchmark/functions", "benchmark/reference", "docs/baseline"]
+# pre-commit passes file names explicitly; without this, ruff would still lint them.
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF"]
