@@ -14,6 +14,7 @@ Short record of decisions, so the final report can explain *why*, not only *what
 | D8 | 2026-10-21 | Pynguin installed in a separate environment | Avoid dependency clashes; it is only needed for the Sprint 4 comparison |
 | D9 | 2026-11-29 | LLM support is optional and clearly separated | The course allows LLM use; LLM-proposed expected values are reported as lower confidence and the rule-based pipeline must work without them, so results stay reproducible |
 | D10 | 2026-11-29 | Plan by phases with exit criteria instead of fixed dates | The submission date is not announced; each phase ends only when its checks pass |
+| D11 | 2026-11-30 | The analyzer collects top-level functions only, and parses docstring examples with `doctest.DocTestParser` without running them | Matches the scope (single functions); the standard parser handles multi-line examples and expected exceptions exactly as doctest does, and nothing is executed (D5) |
 
 ## Open decisions
 

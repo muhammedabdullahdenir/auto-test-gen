@@ -8,8 +8,8 @@ sandbox and reports:
 - **robustness failures**: crashes, unhandled exceptions or hangs on unusual input
 - **security findings**: injection, unsafe `eval`, path traversal, resource exhaustion
 
-> Status: **Sprint 1 (foundations)**. The CLI has `--version` and `doctor`.
-> The `run` command arrives in Sprint 2.
+> Status: **Phase 2 (first working version) in progress.** The CLI has `--version`,
+> `doctor` and `analyze`. The `run` command arrives once the generators and runner exist.
 
 ## Requirements
 
@@ -86,6 +86,7 @@ Troubleshooting:
 | Format | `ruff format .` |
 | Type check | `mypy` |
 | Security scan of the tool | `bandit -c pyproject.toml -r src` |
+| Show what the analyzer extracts | `atg analyze benchmark/functions` (add `--json` for JSON) |
 
 Before every commit, pre-commit runs ruff and mypy automatically; before every push
 it also runs the fast tests.
@@ -93,7 +94,7 @@ it also runs the fast tests.
 ## Project layout
 
 ```
-src/atg/            the tool (CLI, doctor, benchmark loader; generators come next)
+src/atg/            the tool (CLI, doctor, benchmark loader, analyzer; generators come next)
 tests/              tests for the tool itself, plus benchmark ground-truth checks
 benchmark/
   functions/        target functions: correct, buggy and vulnerable (on purpose)

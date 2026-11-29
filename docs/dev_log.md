@@ -59,3 +59,20 @@ One short entry per working day: done, next, blocked.
 
 **Blocked**
 - GitHub Actions jobs do not start (account billing lock, seen 2026-10-22); checks run locally until resolved.
+
+## 2026-11-30 (Phase 2 starts)
+
+**Done**
+- Phase 1 exit criteria met: tests green, 20 benchmark functions, Pynguin trial, 9-source literature review.
+- Analyzer (`src/atg/analyzer.py`): extracts every top-level function's parameters (all five kinds,
+  defaults), type hints, docstring and `>>>` examples, including multi-line examples and expected
+  exceptions, without importing or running the target (D11).
+- `atg analyze PATH [--json]` shows the extracted information.
+- 20 new tests (89 total), 100% coverage. Two deliberately injected analyzer bugs were caught by
+  the tests (10 and 2 failures).
+
+**Next**
+- Phase 2, step 2: generate pytest tests from docstring examples (spec generator).
+
+**Blocked**
+- GitHub Actions still blocked by the account billing lock.
