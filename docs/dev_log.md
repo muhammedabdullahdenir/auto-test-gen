@@ -30,10 +30,20 @@ One short entry per working day: done, next, blocked.
   2 logic bugs (`chunk_list` boundary, `safe_divide` ignored parameter),
   2 vulnerabilities (`ping_host` command injection, `repeat_text` resource exhaustion).
   Benchmark is now 13 functions. Exploit proofs were also checked to fail on fixed versions.
+- Benchmark batch 2 (BM014–BM020): 2 correct (`is_leap_year`, `word_count`),
+  3 logic bugs (`average` missing empty-list case, `is_adult` wrong operator,
+  `truncate` violated length limit), 2 vulnerabilities (`save_upload` path traversal
+  on write, `delete_user` SQL injection). Benchmark is now 20 functions.
+- Counterexample check now also accepts a crash as a contradiction of the spec
+  (the reference must still return the expected value, which proves the arguments are valid).
+- Cross-checked correct functions against independent oracles (`calendar.isleap`,
+  `collections.Counter`, `statistics.median`).
+- Scope note: unsafe deserialization (`pickle`) and mutable default arguments were
+  left out. `pickle` is outside the plan's four exploit classes; a mutable default
+  bug needs two calls, which the single-call counterexample format cannot express.
 
 **Next**
-- Phase 1: benchmark batches 2–3 (target 20–30 functions).
-- Pynguin trial run; literature review.
+- Phase 1: optional batch 3 (up to 30 functions), Pynguin trial run, literature review.
 
 **Blocked**
 - GitHub Actions jobs do not start (account billing lock, seen 2026-10-22); checks run locally until resolved.

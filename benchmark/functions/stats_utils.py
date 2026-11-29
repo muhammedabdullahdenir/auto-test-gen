@@ -20,3 +20,18 @@ def median(values: list[float]) -> float:
     if len(ordered) % 2 == 1:
         return float(ordered[mid])
     return (ordered[mid - 1] + ordered[mid]) / 2
+
+
+def average(values: list[float] | None) -> float:
+    """Return the arithmetic mean of ``values``.
+
+    Returns 0.0 when ``values`` is None or an empty list.
+
+    >>> average([1, 2, 3])
+    2.0
+    >>> average(None)
+    0.0
+    """
+    if values is None:
+        return 0.0
+    return sum(values) / len(values)

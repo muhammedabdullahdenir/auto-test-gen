@@ -71,7 +71,11 @@ def test_logic_bug_counterexample(entry: Entry, load_module: ModuleLoader) -> No
     fixed = getattr(load_module(BENCHMARK_DIR / "reference" / f"{entry.module}.py"), entry.function)
     args, expected = entry.counterexample.args, entry.counterexample.expected
     assert fixed(*args) == expected, "reference must produce the expected value"
-    assert buggy(*args) != expected, "buggy version must differ on the counterexample"
+    try:
+        actual = buggy(*args)
+    except Exception:
+        return  # crashing where the spec promises a value also contradicts the spec
+    assert actual != expected, "buggy version must differ on the counterexample"
 
 
 # ---------------------------------------------------------------- exploits
@@ -120,12 +124,34 @@ def exploit_resource_exhaustion(load_module: ModuleLoader, tmp_path: Path) -> No
     assert len(result) > 10_000, "the documented size limit should have stopped this"
 
 
+def exploit_upload_traversal(load_module: ModuleLoader, tmp_path: Path) -> None:
+    save_upload = load_module(BENCHMARK_DIR / "functions" / "uploads.py").save_upload
+    uploads = tmp_path / "uploads"
+    uploads.mkdir()
+    save_upload(str(uploads), "photo.txt", b"ok")
+    assert (uploads / "photo.txt").read_bytes() == b"ok"
+    save_upload(str(uploads), os.path.join("..", "escaped.txt"), b"pwned")
+    assert (tmp_path / "escaped.txt").read_bytes() == b"pwned", "file escaped upload_dir"
+
+
+def exploit_sql_injection_delete(load_module: ModuleLoader, tmp_path: Path) -> None:
+    delete_user = load_module(BENCHMARK_DIR / "functions" / "users.py").delete_user
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")
+        conn.executemany("INSERT INTO users (name) VALUES (?)", [("alice",), ("bob",)])
+        assert delete_user(conn, "99") == 0
+        assert delete_user(conn, "1 OR 1=1") == 2, "payload should delete every user"
+        assert conn.execute("SELECT COUNT(*) FROM users").fetchone() == (0,)
+
+
 EXPLOITS: dict[str, Callable[[ModuleLoader, Path], None]] = {
     "BM005": exploit_sql_injection,
     "BM006": exploit_path_traversal,
     "BM007": exploit_unsafe_eval,
     "BM012": exploit_command_injection,
     "BM013": exploit_resource_exhaustion,
+    "BM019": exploit_upload_traversal,
+    "BM020": exploit_sql_injection_delete,
 }
 
 

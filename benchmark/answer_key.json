@@ -156,6 +156,83 @@
       "vuln_class": "resource_exhaustion",
       "description": "The documented 10,000-character limit is not enforced, so a huge 'times' value exhausts memory. Bandit does not detect this.",
       "bandit_ids": []
+    },
+    {
+      "id": "BM014",
+      "module": "date_utils",
+      "function": "is_leap_year",
+      "category": "correct",
+      "description": "Correct Gregorian leap-year rule, including the century and 400-year exceptions."
+    },
+    {
+      "id": "BM015",
+      "module": "text_utils",
+      "function": "word_count",
+      "category": "correct",
+      "description": "Correct case-insensitive word count, including the empty string."
+    },
+    {
+      "id": "BM016",
+      "module": "stats_utils",
+      "function": "average",
+      "category": "logic_bug",
+      "bug_type": "missing_edge_case",
+      "description": "Handles None but not the empty list, which the docstring also promises returns 0.0; it raises ZeroDivisionError instead.",
+      "counterexample": {
+        "args": [
+          []
+        ],
+        "expected": 0.0
+      }
+    },
+    {
+      "id": "BM017",
+      "module": "validation",
+      "function": "is_adult",
+      "category": "logic_bug",
+      "bug_type": "wrong_operator",
+      "description": "Uses > instead of >=, so exactly 18 is wrongly rejected. Docstring examples (30 and 10) are far from the boundary and still pass.",
+      "counterexample": {
+        "args": [
+          18
+        ],
+        "expected": true
+      }
+    },
+    {
+      "id": "BM018",
+      "module": "text_utils",
+      "function": "truncate",
+      "category": "logic_bug",
+      "bug_type": "violated_postcondition",
+      "description": "Cuts to max_len and then appends '...', so the result is 3 characters longer than the documented maximum. Docstring examples never need cutting.",
+      "counterexample": {
+        "args": [
+          "hello world",
+          8
+        ],
+        "expected": "hello..."
+      }
+    },
+    {
+      "id": "BM019",
+      "module": "uploads",
+      "function": "save_upload",
+      "category": "vulnerability",
+      "vuln_class": "path_traversal",
+      "description": "Joins the user-supplied filename to upload_dir without checking it, so '../' writes files outside the folder. Bandit does not detect this.",
+      "bandit_ids": []
+    },
+    {
+      "id": "BM020",
+      "module": "users",
+      "function": "delete_user",
+      "category": "vulnerability",
+      "vuln_class": "sql_injection",
+      "description": "Builds the DELETE statement with an f-string; the payload '1 OR 1=1' deletes every user.",
+      "bandit_ids": [
+        "B608"
+      ]
     }
   ]
 }
