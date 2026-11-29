@@ -19,3 +19,17 @@ One short entry per working day: done, next, blocked.
 
 **Blocked**
 - Nothing.
+
+## 2026-11-29 (resume)
+
+**Done**
+- Resumed after a pause (development machine was reset; code was safe on GitHub at `8bdb3b6`).
+- Re-verified the repository from a clean clone on Python 3.11: `atg doctor` passes, 48 tests pass, ruff, mypy and bandit clean.
+- Recorded answers to open decisions: solo project, LLM allowed, submission date unknown (D9, D10).
+
+**Next**
+- Phase 1: grow the benchmark from 7 to 20–30 functions in proven batches.
+- Pynguin trial run; literature review.
+
+**Blocked**
+- GitHub Actions jobs do not start (account billing lock, seen 2026-10-22); checks run locally until resolved.

@@ -12,12 +12,14 @@ Short record of decisions, so the final report can explain *why*, not only *what
 | D6 | 2026-10-21 | Every answer-key claim is proven by a test | An unproven ground truth would make the evaluation numbers meaningless |
 | D7 | 2026-10-21 | mutmut kept in an optional extra, run via WSL on Windows | mutmut 3 relies on `os.fork`, unavailable on Windows |
 | D8 | 2026-10-21 | Pynguin installed in a separate environment | Avoid dependency clashes; it is only needed for the Sprint 4 comparison |
+| D9 | 2026-11-29 | LLM support is optional and clearly separated | The course allows LLM use; LLM-proposed expected values are reported as lower confidence and the rule-based pipeline must work without them, so results stay reproducible |
+| D10 | 2026-11-29 | Plan by phases with exit criteria instead of fixed dates | The submission date is not announced; each phase ends only when its checks pass |
 
 ## Open decisions
 
 | Question | Needed by | Answer |
 | --- | --- | --- |
-| Is an LLM allowed? Hosted API or local model? | End of week 1 | |
-| Solo or team project? | End of week 1 | |
-| Exact submission date and presentation format | End of week 1 | |
+| Is an LLM allowed? Hosted API or local model? | End of week 1 | Allowed (answered 2026-11-29). Hosted API or local model still to choose |
+| Solo or team project? | End of week 1 | Solo (answered 2026-11-29) |
+| Exact submission date and presentation format | End of week 1 | Not announced yet; plan by phases, not fixed dates |
 | Report language and required template | End of week 1 | |
