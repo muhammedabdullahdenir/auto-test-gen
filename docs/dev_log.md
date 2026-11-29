@@ -48,8 +48,14 @@ One short entry per working day: done, next, blocked.
 - README: clone step and Windows setup pitfalls. Ruff now also skips excluded paths
   passed explicitly by pre-commit (`force-exclude`).
 
+- Literature review: 9 sources (EvoSuite, Pynguin x2, QuickCheck, Hypothesis, oracle
+  survey, mutation survey, CodaMosa, TestPilot), each citation checked against the
+  publisher page or a library record. Written in Turkish (report language still open).
+  See `docs/literature_review.md`. Open item: CodaMosa DOI and pages.
+
 **Next**
-- Phase 1: literature review; optional benchmark batch 3 (up to 30 functions).
+- Phase 1 exit check, then Phase 2: analyzer and `atg run`.
+- Optional: benchmark batch 3 (up to 30 functions).
 
 **Blocked**
 - GitHub Actions jobs do not start (account billing lock, seen 2026-10-22); checks run locally until resolved.
