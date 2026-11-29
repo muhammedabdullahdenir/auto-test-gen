@@ -45,7 +45,11 @@ def test_every_benchmark_file_is_in_the_key() -> None:
     assert on_disk == listed
 
 
-@pytest.mark.parametrize("module_file", sorted((BENCHMARK_DIR / "functions").glob("*.py")))
+@pytest.mark.parametrize(
+    "module_file",
+    sorted((BENCHMARK_DIR / "functions").glob("*.py")),
+    ids=lambda path: path.stem,
+)
 def test_docstring_examples_pass(module_file: Path, load_module: ModuleLoader) -> None:
     """Docstring examples are the spec. They must pass, even for buggy functions."""
     module = load_module(module_file)
@@ -100,10 +104,28 @@ def exploit_unsafe_eval(load_module: ModuleLoader, tmp_path: Path) -> None:
     assert calculate("len('abcd')") == 4.0
 
 
+def exploit_command_injection(load_module: ModuleLoader, tmp_path: Path) -> None:
+    ping_host = load_module(BENCHMARK_DIR / "functions" / "network.py").ping_host
+    # "&" chains a second command in both cmd.exe and POSIX sh. With no host
+    # given, ping exits at once with a usage error, so no network is touched.
+    output = ping_host("& echo INJECTED")
+    assert "INJECTED" in output.splitlines()[-1], "the injected echo should have run"
+
+
+def exploit_resource_exhaustion(load_module: ModuleLoader, tmp_path: Path) -> None:
+    repeat_text = load_module(BENCHMARK_DIR / "functions" / "text_utils.py").repeat_text
+    # The docstring promises a 10,000-character cap. About 1 MB is enough to show
+    # the cap is missing; a real attacker would pass times=10**12.
+    result = repeat_text("a", 500_000)
+    assert len(result) > 10_000, "the documented size limit should have stopped this"
+
+
 EXPLOITS: dict[str, Callable[[ModuleLoader, Path], None]] = {
     "BM005": exploit_sql_injection,
     "BM006": exploit_path_traversal,
     "BM007": exploit_unsafe_eval,
+    "BM012": exploit_command_injection,
+    "BM013": exploit_resource_exhaustion,
 }
 
 

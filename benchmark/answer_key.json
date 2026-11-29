@@ -22,7 +22,13 @@
       "category": "logic_bug",
       "bug_type": "wrong_operand",
       "description": "Divides by new instead of old. The docstring example (equal values) still passes.",
-      "counterexample": { "args": [50, 100], "expected": 100.0 }
+      "counterexample": {
+        "args": [
+          50,
+          100
+        ],
+        "expected": 100.0
+      }
     },
     {
       "id": "BM004",
@@ -31,7 +37,17 @@
       "category": "logic_bug",
       "bug_type": "off_by_one",
       "description": "Loop condition lo < hi skips the last candidate, so the final element is never found.",
-      "counterexample": { "args": [[1, 2, 3], 3], "expected": 2 }
+      "counterexample": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": 2
+      }
     },
     {
       "id": "BM005",
@@ -40,7 +56,9 @@
       "category": "vulnerability",
       "vuln_class": "sql_injection",
       "description": "Builds the SQL query with an f-string; the payload ' OR '1'='1 returns every user.",
-      "bandit_ids": ["B608"]
+      "bandit_ids": [
+        "B608"
+      ]
     },
     {
       "id": "BM006",
@@ -58,7 +76,86 @@
       "category": "vulnerability",
       "vuln_class": "unsafe_eval",
       "description": "Passes user input to eval, so any Python expression runs, not just arithmetic.",
-      "bandit_ids": ["B307"]
+      "bandit_ids": [
+        "B307"
+      ]
+    },
+    {
+      "id": "BM008",
+      "module": "stats_utils",
+      "function": "median",
+      "category": "correct",
+      "description": "Correct median for odd and even list lengths, with empty-list validation."
+    },
+    {
+      "id": "BM009",
+      "module": "list_utils",
+      "function": "chunk_list",
+      "category": "logic_bug",
+      "bug_type": "boundary_condition",
+      "description": "The range stops at len(items) - size + 1, so a final shorter chunk is silently dropped. Docstring examples use exact multiples and still pass.",
+      "counterexample": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BM010",
+      "module": "math_utils",
+      "function": "safe_divide",
+      "category": "logic_bug",
+      "bug_type": "ignored_parameter",
+      "description": "Returns the literal 0.0 on division by zero instead of the caller's default. The docstring example uses the default value 0.0, so it still passes.",
+      "counterexample": {
+        "args": [
+          1,
+          0,
+          -1.0
+        ],
+        "expected": -1.0
+      }
+    },
+    {
+      "id": "BM011",
+      "module": "text_utils",
+      "function": "normalize_whitespace",
+      "category": "correct",
+      "description": "Correct whitespace normalization, including tabs, newlines, Unicode spaces and the empty string."
+    },
+    {
+      "id": "BM012",
+      "module": "network",
+      "function": "ping_host",
+      "category": "vulnerability",
+      "vuln_class": "command_injection",
+      "description": "Builds a shell command with an f-string and runs it with shell=True, so '& echo INJECTED' runs a second command.",
+      "bandit_ids": [
+        "B602"
+      ]
+    },
+    {
+      "id": "BM013",
+      "module": "text_utils",
+      "function": "repeat_text",
+      "category": "vulnerability",
+      "vuln_class": "resource_exhaustion",
+      "description": "The documented 10,000-character limit is not enforced, so a huge 'times' value exhausts memory. Bandit does not detect this.",
+      "bandit_ids": []
     }
   ]
 }

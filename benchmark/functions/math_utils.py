@@ -29,3 +29,16 @@ def percent_change(old: float, new: float) -> float:
     if old == 0:
         raise ValueError("old must not be zero")
     return (new - old) / new * 100
+
+
+def safe_divide(a: float, b: float, default: float = 0.0) -> float:
+    """Return ``a / b``, or ``default`` when ``b`` is zero.
+
+    >>> safe_divide(6, 3)
+    2.0
+    >>> safe_divide(1, 0)
+    0.0
+    """
+    if b == 0:
+        return 0.0
+    return a / b
